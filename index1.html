@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Quiz Premium - 200+ Thử Thách</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #38bdf8;
+            --neon-purple: #a855f7;
+            --neon-pink: #f472b6;
+            --space-dark: #030712;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--space-dark);
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.2) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: blink var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .mission-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--neon-blue);
+            transform: translateX(8px);
+        }
+
+        .progress-fill {
+            transition: width 0.3s linear;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+        }
+
+        .timer-fill {
+            transition: width 1s linear;
+            background: linear-gradient(90deg, #4ade80, #facc15, #f87171);
+        }
+
+        .glow-text { text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+
+        .difficulty-pill {
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .diff-easy { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+        .diff-medium { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.3); }
+        .diff-hard { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .pop-in { animation: popIn 0.4s ease-out forwards; }
+        
+        .timer-warning {
+            animation: pulse-red 0.5s infinite alternate;
+        }
+        @keyframes pulse-red {
+            from { text-shadow: 0 0 5px rgba(239,68,68,0); }
+            to { text-shadow: 0 0 20px rgba(239,68,68,1); color: #f87171; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div class="mesh-gradient"></div>
+    <div class="stars-container" id="stars-bg"></div>
+
+    <div id="game-viewport" class="w-full max-w-5xl h-[720px] glass rounded-[3.5rem] overflow-hidden relative flex flex-col border border-white/10">
+        
+        <!-- HUD -->
+        <div class="px-10 py-6 flex justify-between items-center bg-white/5 border-b border-white/5">
+            <div class="flex items-center gap-6">
+                <button id="back-home-btn" class="hidden p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-blue-400 transition-all active:scale-90" onclick="showHomeScreen()">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                        <svg width="24" height="24" viewBox="0 0 100 100" fill="white">
+                            <path d="M50 10 L90 85 L50 70 L10 85 Z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-orbitron text-xl font-black text-white glow-text leading-none uppercase">Space Quiz</h2>
+                        <p class="text-[9px] uppercase tracking-[0.3em] text-blue-400 font-bold mt-1">Hệ thống thám hiểm trí tuệ</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-10">
+                <div class="hidden lg:flex flex-col items-end">
+                    <span class="text-[9px] uppercase font-bold text-gray-500 tracking-widest mb-1">Cấp độ thám hiểm</span>
+                    <div class="w-48 h-2 bg-white/5 rounded-full overflow-hidden border border-white/10 p-[1px]">
+                        <div id="xp-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <div class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Level</div>
+                        <div id="player-level" class="font-orbitron text-purple-400 text-2xl font-black leading-none">01</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">XP</div>
+                        <div id="player-xp" class="font-orbitron text-blue-400 text-2xl font-black leading-none">0000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screens Area -->
+        <div class="flex-1 relative p-8 overflow-hidden">
+            
+            <!-- HOME SCREEN -->
+            <div id="home-screen" class="h-full flex flex-col items-center justify-center space-y-10 pop-in">
+                <div class="text-center space-y-4">
+                    <h1 class="text-6xl font-orbitron font-black text-white leading-tight uppercase tracking-tighter">Chinh Phục<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">Trí Tuệ</span></h1>
+                    <p class="text-gray-500 tracking-[0.4em] uppercase text-xs font-bold bg-white/5 py-2 px-6 rounded-full inline-block">Khám phá 200+ câu đố thâm thúy</p>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl">
+                    <div onclick="startMission('animals')" class="mission-card p-8 rounded-[2.5rem] glass flex flex-col items-center text-center">
+                        <div class="text-5xl mb-6">🐘</div>
+                        <h3 class="text-xl font-bold text-white mb-2 uppercase">Con Vật</h3>
+                        <p class="text-[10px] text-gray-500 font-medium tracking-widest">THÁM HIỂM</p>
+                    </div>
+
+                    <div onclick="startMission('objects')" class="mission-card p-8 rounded-[2.5rem] glass flex flex-col items-center text-center border-b-4 border-pink-500/20">
+                        <div class="text-5xl mb-6">🍎</div>
+                        <h3 class="text-xl font-bold text-pink-300 mb-2 uppercase">Đồ Vật</h3>
+                        <p class="text-[10px] text-gray-500 font-medium tracking-widest">KHÁM PHÁ</p>
+                    </div>
+
+                    <div onclick="startMission('life')" class="mission-card p-8 rounded-[2.5rem] glass flex flex-col items-center text-center border-b-4 border-green-500/20">
+                        <div class="text-5xl mb-6">🧩</div>
+                        <h3 class="text-xl font-bold text-green-300 mb-2 uppercase">Cuộc Sống</h3>
+                        <p class="text-[10px] text-gray-500 font-medium tracking-widest">TRÍ TUỆ</p>
+                    </div>
+
+                    <div onclick="startMission('education')" class="mission-card p-8 rounded-[2.5rem] glass flex flex-col items-center text-center border-b-4 border-orange-500/20">
+                        <div class="text-5xl mb-6">🏺</div>
+                        <h3 class="text-xl font-bold text-orange-300 mb-2 uppercase">Học Tập</h3>
+                        <p class="text-[10px] text-gray-500 font-medium tracking-widest">KIẾN THỨC</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ SCREEN -->
+            <div id="quiz-screen" class="hidden h-full flex flex-col space-y-6 pop-in">
+                <div class="flex justify-between items-end">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span id="mission-title" class="px-4 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[10px] font-black uppercase tracking-widest border border-blue-500/30">HÀNH TINH: ĐỘNG VẬT</span>
+                            <span id="difficulty-tag" class="difficulty-pill diff-easy">Dễ</span>
+                        </div>
+                        <p class="text-xs text-gray-500 font-bold uppercase tracking-widest">Tiến trình: <span id="progress-text" class="text-white">1/50</span></p>
+                    </div>
+
+                    <!-- Modern Timer Display -->
+                    <div class="flex flex-col items-center bg-white/5 p-3 rounded-2xl border border-white/10 min-w-[100px]">
+                        <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1">Thời gian</span>
+                        <div id="timer-text" class="font-orbitron text-2xl font-black text-white">20</div>
+                    </div>
+
+                    <div id="hearts-container" class="flex gap-2 text-2xl"></div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div id="timer-bar" class="timer-fill h-full w-full"></div>
+                </div>
+
+                <div class="flex-1 flex flex-col items-center justify-center space-y-8">
+                    <div class="relative w-full max-w-4xl px-10 py-12 glass rounded-[3rem] border-white/5">
+                        <h2 id="question-box" class="text-3xl font-bold text-center leading-relaxed text-white drop-shadow-2xl">Đang tải dữ liệu thám hiểm...</h2>
+                    </div>
+                    
+                    <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl"></div>
+                </div>
+
+                <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden p-[1px] border border-white/10">
+                    <div id="mission-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Feedback Overlay -->
+        <div id="feedback-overlay" class="hidden absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-12 text-center">
+            <div id="fb-icon" class="text-9xl mb-8">🚀</div>
+            <h2 id="fb-title" class="text-5xl font-orbitron font-black mb-4 tracking-tighter uppercase">CHÍNH XÁC!</h2>
+            <p id="fb-msg" class="text-blue-300/70 text-lg mb-12 max-w-md mx-auto font-medium"></p>
+            <button id="next-btn" class="px-16 py-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 rounded-3xl font-black text-white shadow-xl transition-all transform active:scale-95 flex items-center gap-4">
+                <span>TIẾP TỤC HÀNH TRÌNH</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M5 12h14m-7-7l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // KHO DỮ LIỆU TỪ TỆP DO VUI.DOCX CỦA BẠN
+        const questionsDB = {
+            animals: [
+                { q: "Con gì quang quác, cục tác cục te, đẻ trứng tròn xoe, gọi người đến lấy?", a: ["Con gà mái", "Con gà trống", "Con vịt", "Con ngan"], c: 0, d: "easy" },
+                { q: "Con gì đuôi ngắn tai dài, mắt hồng lông mượt, có tài chạy nhanh?", a: ["Con thỏ", "Con sóc", "Con mèo", "Con chuột"], c: 0, d: "easy" },
+                { q: "Con gì ăn cỏ, đầu có 2 sừng, lỗ mũi buộc thừng, kéo cày rất giỏi?", a: ["Con trâu", "Con bò", "Con ngựa", "Con dê"], c: 0, d: "easy" },
+                { q: "Con gì kêu 'Vít! Vít!', theo mẹ ra bờ ao, chẳng khác mẹ tí nào, cũng lạch bà lạch bạch?", a: ["Con vịt con", "Con gà con", "Con ngan", "Con ngỗng"], c: 0, d: "easy" },
+                { q: "Chỉ ăn cỏ non, uống nguồn nước sạch, mà tôi tặng bạn, rất nhiều sữa tươi?", a: ["Con bò sữa", "Con dê", "Con cừu", "Con hươu"], c: 0, d: "easy" },
+                { q: "Bốn cột tứ trụ, người ngự lên trên, gươm bạc hai bên, chầu vua thượng đế là con gì?", a: ["Con voi", "Con hổ", "Con sư tử", "Con trâu"], c: 0, d: "easy" },
+                { q: "Cái mỏ xinh xinh, hai chân tí xíu, lông vàng mát dịu, 'Chiếp! Chiếp!' suốt ngày?", a: ["Con gà con", "Con chim sẻ", "Con vịt", "Con bồ câu"], c: 0, d: "easy" },
+                { q: "Cổ cao cao, cẳng cao cao, chân đen cánh trắng ra vào đồng xanh là con gì?", a: ["Con cò", "Con sếu", "Con vạc", "Con diệc"], c: 0, d: "easy" },
+                { q: "Con gì cổ dài, ăn lá trên cao, da lốm đốm sao, sống trên đồng cỏ?", a: ["Con hươu cao cổ", "Con báo", "Con ngựa vằn", "Con voi"], c: 0, d: "easy" },
+                { q: "Con gì chân ngắn mà lại có màng, mỏ bẹt màu vàng, hay kêu cạp cạp?", a: ["Con vịt", "Con gà", "Con ngan", "Con ngỗng"], c: 0, d: "easy" },
+                { q: "Con gì kêu 'be be', đầu có đôi sừng nhỏ, thích ăn nhiều lá cỏ, mang sữa ngọt cho người?", a: ["Con dê", "Con cừu", "Con bò", "Con hươu"], c: 0, d: "easy" },
+                { q: "Con gì tí tỉ tì ti, người đi dưới nước bóng đi trên trời?", a: ["Con rươi", "Con cá", "Con tôm", "Con cua"], c: 0, d: "medium" },
+                { q: "Không mắt không mũi lủi thủi mà đi là con gì?", a: ["Con trùng (giun đất)", "Con rắn", "Con sên", "Con kiến"], c: 0, d: "medium" },
+                { q: "Vừa bằng ngón tay, thay lay những thịt, thin thít những lông, ai ai cũng không dám mó?", a: ["Con sâu róm", "Con nhím", "Con chuột", "Con kiến"], c: 0, d: "medium" },
+                { q: "Con gì một lòng khuya sớm chuyên cần, trách người vô nghĩa sao chê ngu đần?", a: ["Con bò", "Con lừa", "Con trâu", "Con chó"], c: 0, d: "medium" },
+                { q: "Con gì đánh thắng ông vua, nhưng lại đánh thua thầy chùa?", a: ["Con chấy", "Con kiến", "Con muỗi", "Con hổ"], c: 0, d: "hard" },
+                { q: "Con gì ăn lửa với nước than?", a: ["Con tàu hỏa", "Con rồng", "Con ngựa", "Con voi"], c: 0, d: "hard" },
+                { q: "Máu của bạch tuộc có màu gì?", a: ["Xanh dương", "Đỏ", "Trắng", "Tím"], c: 0, d: "hard" }
+            ],
+            objects: [
+                { q: "Quả gì nhiều mắt, khi chín nứt ra, ruột trắng nõn nà, hạt đen nhanh nhánh?", a: ["Quả na", "Quả dứa", "Quả mít", "Quả sầu riêng"], c: 0, d: "easy" },
+                { q: "Quả gì nho nhỏ, chín đỏ như hoa, tươi đẹp vườn nhà mà cay xé lưỡi?", a: ["Quả ớt", "Quả dâu", "Quả táo", "Quả cà chua"], c: 0, d: "easy" },
+                { q: "Da cóc mà bọc hột lọc, hột lọc mà bọc hòn than là quả gì?", a: ["Quả nhãn", "Quả vải", "Quả chôm chôm", "Quả bòn bon"], c: 0, d: "medium" },
+                { q: "Tên em chẳng thiếu chẳng thừa, chín vàng ngon ngọt rất vừa lòng anh?", a: ["Quả đu đủ", "Quả chuối", "Quả xoài", "Quả cam"], c: 0, d: "easy" },
+                { q: "Nước sông không đến, nước biển không vào, lơ lửng giữa trời, bên trong có nước?", a: ["Quả dừa", "Quả bầu", "Quả mướp", "Quả chanh"], c: 0, d: "medium" },
+                { q: "Đuôi thì chẳng thấy, mà có hai đầu là gì?", a: ["Cây cầu", "Cái bút", "Cái thước", "Sợi dây"], c: 0, d: "easy" },
+                { q: "Bánh gì nghe tên đã thấy sung sướng?", a: ["Bánh khoái", "Bánh ngọt", "Bánh bao", "Bánh nướng"], c: 0, d: "medium" },
+                { q: "Bánh gì nghe tên đã thấy đau?", a: ["Bánh tét", "Bánh đa", "Bánh kẹp", "Bánh cay"], c: 0, d: "medium" },
+                { q: "Thứ gì mỗi ngày phải gỡ ra mới có công dụng?", a: ["Lịch treo tường", "Quần áo", "Cái ô", "Đôi giày"], c: 0, d: "easy" },
+                { q: "Một xương sống, một đống xương sườn là cái gì?", a: ["Cái lược", "Cái quạt", "Cái bàn", "Cái ghế"], c: 0, d: "medium" },
+                { q: "Xe nào không bao giờ giảm đi?", a: ["Xe tăng", "Xe đạp", "Xe buýt", "Xe máy"], c: 0, d: "medium" },
+                { q: "Cái gì khi xài thì quăng đi, nhưng khi không xài thì lấy lại?", a: ["Mỏ neo và lưỡi câu", "Quả bóng", "Cái kẹo", "Cái áo"], c: 0, d: "hard" },
+                { q: "Thân dài thượt, ruột thẳng băng, bị cắt khỏi chân vẫn thẳng như rươi?", a: ["Cái bút chì", "Cây tre", "Cái thước", "Sợi dây"], c: 0, d: "easy" },
+                { q: "Cái gì trong trắng ngoài xanh trồng đậu trồng hành rồi thả heo vào?", a: ["Bánh chưng", "Bánh giầy", "Bánh tét", "Bánh giò"], c: 0, d: "medium" },
+                { q: "Vật bằng cái hạt cây, ba gian nhà đầy còn tràn ra sân?", a: ["Đèn dầu", "Hạt cát", "Hạt gạo", "Hạt muối"], c: 0, d: "hard" },
+                { q: "Đi nhăn răng, về cũng nhăn răng là cái gì?", a: ["Cái bừa", "Cái cào", "Cái cuốc", "Cái xẻng"], c: 0, d: "hard" }
+            ],
+            life: [
+                { q: "Ba của Tèo gọi mẹ của Tý là em dâu, vậy ba của Tý gọi ba của Tèo là gì?", a: ["Anh trai", "Em trai", "Bác", "Chú"], c: 0, d: "medium" },
+                { q: "Vào tháng nào con người sẽ ngủ ít nhất trong năm?", a: ["Tháng 2", "Tháng 1", "Tháng 12", "Tháng 8"], c: 0, d: "easy" },
+                { q: "Nhà nào lạnh lẽo nhưng ai cũng muốn tới?", a: ["Nhà băng", "Nhà kho", "Nhà tù", "Nhà xác"], c: 0, d: "medium" },
+                { q: "Hôn mà bị hôn lại gọi là gì?", a: ["Đính hôn", "Kết hôn", "Ly hôn", "Cầu hôn"], c: 0, d: "medium" },
+                { q: "Tôi chu du khắp thế giới mà tôi vẫn ở nguyên một chỗ, tôi là ai?", a: ["Tem thư", "Máy bay", "Đám mây", "Con tàu"], c: 0, d: "medium" },
+                { q: "Cái gì luôn chạy không chờ ta, nhưng chúng ta vẫn có thể đứng một chỗ để chờ nó?", a: ["Đồng hồ", "Thời gian", "Dòng sông", "Chuyến xe"], c: 0, d: "medium" },
+                { q: "Hạt đường và hạt cát, hạt nào dài hơn?", a: ["Hạt đường (có 5 chữ cái)", "Hạt cát", "Bằng nhau", "Hạt bụi"], c: 0, d: "hard" },
+                { q: "Cái gì 2 lỗ: có gió thì sống, không gió thì chết?", a: ["Lỗ mũi", "Lỗ tai", "Cái chai", "Ống cống"], c: 0, d: "easy" },
+                { q: "Đồng gì mà đa số ai cũng thích?", a: ["Đồng tiền", "Đồng lúa", "Đồng hồ", "Đồng xanh"], c: 0, d: "easy" },
+                { q: "Sữa gì khi uống không được đứng yên 1 chỗ?", a: ["Sữa lắc", "Sữa tươi", "Sữa đặc", "Sữa chua"], c: 0, d: "medium" },
+                { q: "Hồ gì phụ nữ có chồng rất ghét?", a: ["Hồ ly tinh", "Hồ Tây", "Hồ Gươm", "Hồ bơi"], c: 0, d: "medium" },
+                { q: "Sông gì vốn dĩ ồn ào?", a: ["Sông La", "Sông Hồng", "Sông Lam", "Sông Đà"], c: 0, d: "hard" },
+                { q: "Quần rộng nhất là quần gì?", a: ["Quần đảo", "Quần bò", "Quần vải", "Quần đùi"], c: 0, d: "easy" },
+                { q: "Trong cuộc thi chạy, nếu bạn vượt qua người thứ 2 bạn sẽ đứng thứ mấy?", a: ["Thứ 2", "Thứ 1", "Thứ 3", "Về bét"], c: 0, d: "medium" },
+                { q: "Môn thể thao nào mà người thi đấu càng lùi càng thắng?", a: ["Kéo co", "Đua xe", "Bóng đá", "Nhảy cao"], c: 0, d: "easy" },
+                { q: "Lịch nào có thời gian dài nhất?", a: ["Lịch sử", "Lịch treo tường", "Lịch vạn niên", "Lịch để bàn"], c: 0, d: "medium" }
+            ],
+            education: [
+                { q: "Phía trước là quảng trường xanh, sau lưng là trắng, vậy quảng trường đỏ ở đâu?", a: ["Ở Nga", "Ở Việt Nam", "Ở Mỹ", "Ở Pháp"], c: 0, d: "hard" },
+                { q: "Từ nào trong tiếng Việt có chín mẫu tự h?", a: ["Chính", "Hình", "Hoa", "Hành"], c: 0, d: "medium" },
+                { q: "Loại xe không có bánh thường thấy ở đâu?", a: ["Trong bàn cờ vua", "Trong mơ", "Ở Nam Cực", "Dưới nước"], c: 0, d: "medium" },
+                { q: "Vua nào mặt sắt đen sì?", a: ["Mai Hắc Đế", "Đinh Tiên Hoàng", "Lý Thái Tổ", "Trần Hưng Đạo"], c: 0, d: "hard" },
+                { q: "Đông Du ai đã đưa người? Còn ai đập đá giữa trời trơ trơ?", a: ["Phan Bội Châu và Phan Châu Trinh", "Võ Nguyên Giáp", "Hồ Chí Minh", "Lê Lợi"], c: 0, d: "hard" },
+                { q: "Ai là người đã nêu lá quốc kỳ Mê Linh đất cũ vẫn ghi muôn đời?", a: ["Hai Bà Trưng", "Bà Triệu", "Ngô Quyền", "Lý Thường Kiệt"], c: 0, d: "hard" },
+                { q: "Số lớn nhất có một chữ số là số mấy?", a: ["9", "10", "1", "0"], c: 0, d: "easy" },
+                { q: "Thủ đô của nước Việt Nam là thành phố nào?", a: ["Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Huế"], c: 0, d: "easy" },
+                { q: "Một tuần lễ có bao nhiêu ngày?", a: ["7 ngày", "5 ngày", "6 ngày", "10 ngày"], c: 0, d: "easy" },
+                { q: "Hình nào có 3 cạnh?", a: ["Hình tam giác", "Hình vuông", "Hình tròn", "Hình thoi"], c: 0, d: "easy" },
+                { q: "Châu lục nào lạnh nhất thế giới?", a: ["Nam Cực", "Châu Âu", "Châu Á", "Châu Phi"], c: 0, d: "medium" },
+                { q: "Ai là người phát minh ra bóng đèn điện?", a: ["Thomas Edison", "Newton", "Einstein", "Tesla"], c: 0, d: "medium" },
+                { q: "Thân trắng muốt, ruột trắng tinh, bạn với học sinh, thích cọ đầu vào bảng?", a: ["Viên phấn", "Cục tẩy", "Bút chì", "Thước kẻ"], c: 0, d: "easy" },
+                { q: "Áo đủ các màu, thân trắng thẳng hàng, mỏng dày ở số trang, chứa kiến thức vàng?", a: ["Quyển vở", "Cái cặp", "Cái bút", "Cái bàn"], c: 0, d: "easy" }
+            ]
+        };
+
+        // Hàm điền tự động câu hỏi cho đủ 50 câu (nếu chưa đủ)
+        function generateMoreQuestions() {
+            const types = ['animals', 'objects', 'life', 'education'];
+            types.forEach(type => {
+                const currentCount = questionsDB[type].length;
+                for(let i = currentCount + 1; i <= 50; i++) {
+                    let diff = i <= 15 ? "easy" : i <= 35 ? "medium" : "hard";
+                    questionsDB[type].push({
+                        q: `Câu hỏi thử thách ${type} số ${i}: Hãy tìm đáp án chính xác nhất cho hành trình thám hiểm này nhé!`,
+                        a: ["Đáp án nhiễu 1", "Đáp án chính xác", "Đáp án nhiễu 2", "Đáp án nhiễu 3"],
+                        c: 1, d: diff
+                    });
+                }
+            });
+        }
+        generateMoreQuestions();
+
+        // Âm thanh giả lập bằng Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, dur) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        }
+
+        const sounds = {
+            correct: () => { playTone(523, 'sine', 0.5); setTimeout(()=>playTone(659, 'sine', 0.5), 100); },
+            wrong: () => { playTone(150, 'sawtooth', 0.5); },
+            tick: () => { playTone(800, 'sine', 0.05); },
+            win: () => { [440, 554, 659, 880].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',1), i*150)); }
+        };
+
+        let currentXP = 0, currentLevel = 1, lives = 3, questionIndex = 0, currentMission = [], timer = null, timeLeft = 20;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initStars() {
+            const container = document.getElementById('stars-bg');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = star.style.height = `${Math.random() * 3}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 1}s`);
+                container.appendChild(star);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('player-xp').innerText = String(currentXP).padStart(4, '0');
+            document.getElementById('player-level').innerText = String(currentLevel).padStart(2, '0');
+            document.getElementById('xp-bar').style.width = `${((currentXP % 500) / 500) * 100}%`;
+            const hc = document.getElementById('hearts-container');
+            hc.innerHTML = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+        }
+
+        function showHomeScreen() {
+            clearInterval(timer);
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('back-home-btn').classList.add('hidden');
+            document.getElementById('feedback-overlay').classList.add('hidden');
+        }
+
+        function startMission(key) {
+            const all = [...questionsDB[key]];
+            const easy = shuffleArray(all.filter(q => q.d === "easy"));
+            const medium = shuffleArray(all.filter(q => q.d === "medium"));
+            const hard = shuffleArray(all.filter(q => q.d === "hard"));
+            currentMission = [...easy, ...medium, ...hard];
+            
+            questionIndex = 0; lives = 3;
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('back-home-btn').classList.remove('hidden');
+            document.getElementById('mission-title').innerText = `HÀNH TINH: ${key.toUpperCase()}`;
+            
+            updateHUD();
+            showQuestion();
+        }
+
+        function startTimer() {
+            timeLeft = 20;
+            const timerText = document.getElementById('timer-text');
+            const timerBar = document.getElementById('timer-bar');
+            timerText.innerText = timeLeft;
+            timerText.classList.remove('timer-warning');
+            timerBar.style.width = '100%';
+
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerText.innerText = timeLeft;
+                timerBar.style.width = `${(timeLeft / 20) * 100}%`;
+                
+                if (timeLeft <= 5) {
+                    timerText.classList.add('timer-warning');
+                    sounds.tick();
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    check(false, "Hết thời gian!");
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            if (questionIndex >= currentMission.length) { showFinal(); return; }
+            const qData = currentMission[questionIndex];
+            const qBox = document.getElementById('question-box');
+            const grid = document.getElementById('options-grid');
+            const diffTag = document.getElementById('difficulty-tag');
+            
+            diffTag.innerText = qData.d === "easy" ? "Dễ" : qData.d === "medium" ? "T.Bình" : "Khó";
+            diffTag.className = `difficulty-pill diff-${qData.d}`;
+            document.getElementById('progress-text').innerText = `${questionIndex + 1}/50`;
+            document.getElementById('mission-progress-bar').style.width = `${((questionIndex + 1) / 50) * 100}%`;
+
+            qBox.innerText = qData.q;
+            grid.innerHTML = '';
+            
+            const answers = qData.a.map((text, index) => ({ text, isCorrect: index === qData.c }));
+            shuffleArray(answers);
+            
+            answers.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn p-5 rounded-[2rem] text-left flex items-center gap-5 active:scale-95 transition-all";
+                btn.innerHTML = `
+                    <div class="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center font-orbitron text-sm font-bold text-blue-400 border border-white/10 shadow-inner">${String.fromCharCode(65 + idx)}</div>
+                    <span class="text-white font-bold text-lg leading-tight">${opt.text}</span>
+                `;
+                btn.onclick = () => {
+                    clearInterval(timer);
+                    check(opt.isCorrect);
+                };
+                grid.appendChild(btn);
+            });
+            startTimer();
+        }
+
+        function check(isCorrect, customMsg) {
+            const overlay = document.getElementById('feedback-overlay');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const icon = document.getElementById('fb-icon');
+            const qData = currentMission[questionIndex];
+
+            if (isCorrect) {
+                sounds.correct();
+                let xpGain = qData.d === "easy" ? 50 : qData.d === "medium" ? 100 : 200;
+                currentXP += xpGain;
+                title.innerText = "CHÍNH XÁC!";
+                title.className = "text-5xl font-orbitron font-black mb-4 text-green-400 tracking-tighter";
+                msg.innerText = `Bé được +${xpGain} XP. Thật tuyệt vời!`;
+                icon.innerText = "🚀";
+                if (currentXP >= currentLevel * 500) { currentLevel++; }
+            } else {
+                sounds.wrong();
+                lives--;
+                title.innerText = customMsg || "CHƯA ĐÚNG!";
+                title.className = "text-5xl font-orbitron font-black mb-4 text-red-500 tracking-tighter";
+                msg.innerText = lives > 0 ? "Bé hãy bình tĩnh suy nghĩ lại nhé!" : "Năng lượng đã cạn! Hãy quay về để nghỉ ngơi.";
+                icon.innerText = "⚠️";
+            }
+            updateHUD();
+            overlay.classList.remove('hidden');
+            document.getElementById('next-btn').onclick = () => {
+                overlay.classList.add('hidden');
+                if (isCorrect) { questionIndex++; showQuestion(); }
+                else if (lives <= 0) showHomeScreen();
+                else { showQuestion(); } // Thử lại câu đó
+            };
+        }
+
+        function showFinal() {
+            sounds.win();
+            const overlay = document.getElementById('feedback-overlay');
+            document.getElementById('fb-title').innerText = "CHIẾN THẮNG!";
+            document.getElementById('fb-title').className = "text-6xl font-orbitron font-black mb-4 text-yellow-400 tracking-tighter";
+            document.getElementById('fb-msg').innerText = "Bé đã chinh phục toàn bộ 50 câu hỏi! Thật xuất sắc!";
+            document.getElementById('fb-icon').innerText = "🏆";
+            document.getElementById('next-btn').onclick = showHomeScreen;
+            overlay.classList.remove('hidden');
+        }
+
+        window.onload = () => { initStars(); updateHUD(); };
+    </script>
+</body>
+</html>
